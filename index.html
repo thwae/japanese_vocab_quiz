@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>일본어 단어 퀴즈</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Consolas, "Courier New", monospace;
+      color: white;
+      background:
+        linear-gradient(to bottom, #7dc5ff 0%, #7dc5ff 38%, #78b159 38%, #5c8f3a 100%);
+      padding: 18px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .panel {
+      border: 4px solid #1c1917;
+      background: rgba(68, 64, 60, 0.95);
+      box-shadow: 0 8px 0 rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.12), inset 0 -4px 0 rgba(0,0,0,.25);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      background: rgba(41, 37, 36, .96);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      text-shadow: 3px 3px 0 rgba(0,0,0,.45);
+    }
+    h2 {
+      margin: 0 0 18px;
+      text-align: center;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+    .subtitle { margin: 6px 0 0; color: #e7e5e4; font-weight: 700; }
+    .statusBox {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      min-width: 270px;
+    }
+    .statusItem {
+      border: 4px solid #1c1917;
+      background: #57534e;
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 900;
+    }
+    .statusItem small { display: block; color: #e7e5e4; margin-bottom: 3px; }
+    .centerPanel { max-width: 650px; margin-left: auto; margin-right: auto; text-align: center; }
+    input {
+      width: 100%;
+      border: 4px solid #1c1917;
+      background: #e7e5e4;
+      color: #1c1917;
+      padding: 14px;
+      font-size: 20px;
+      font-weight: 900;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .btn {
+      width: 100%;
+      border: 4px solid #1c1917;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: 1000;
+      cursor: pointer;
+      margin: 8px 0;
+      box-shadow: 0 6px 0 rgba(0,0,0,.35);
+      transition: .08s;
+      font-family: inherit;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .grass { background: #84cc16; color: #1c1917; border-color: #365314; }
+    .stone { background: #78716c; color: white; border-color: #292524; }
+    .dirt { background: #b45309; color: white; border-color: #451a03; }
+    .gold { background: #facc15; color: #1c1917; border-color: #a16207; }
+    .red { background: #ef4444; color: white; border-color: #7f1d1d; }
+    .progress {
+      display: inline-block;
+      border: 4px solid #1c1917;
+      background: #292524;
+      padding: 12px 28px;
+      font-size: 28px;
+      font-weight: 1000;
+      margin: 0 auto 16px;
+    }
+    .wordBox { text-align: center; }
+    .word {
+      font-size: clamp(54px, 10vw, 90px);
+      font-weight: 1000;
+      line-height: 1.3;
+      padding: 44px 10px;
+    }
+    ruby rt { font-size: 18px; color: #d9f99d; letter-spacing: 2px; }
+    .hint { color: #d6d3d1; font-weight: 800; }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .option {
+      min-height: 88px;
+      border: 4px solid #1c1917;
+      background: #d6d3d1;
+      color: #1c1917;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: 1000;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,.35);
+      font-family: inherit;
+    }
+    .option.correct { background: #bef264; border-color: #365314; }
+    .option.wrong { background: #fca5a5; border-color: #7f1d1d; }
+    .message {
+      min-height: 34px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 1000;
+      margin-bottom: 12px;
+    }
+    .msgCorrect { color: #bef264; }
+    .msgWrong { color: #fca5a5; }
+    .resultGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .score {
+      border: 4px solid #1c1917;
+      padding: 16px;
+      text-align: center;
+      font-weight: 1000;
+      background: #57534e;
+    }
+    .score .num { font-size: 38px; margin-top: 4px; }
+    .score.ok { background: #a3e635; color: #1c1917; border-color: #365314; }
+    .score.no { background: #f87171; color: #1c1917; border-color: #7f1d1d; }
+    .wrongItem {
+      border: 4px solid #1c1917;
+      background: #57534e;
+      padding: 14px;
+      margin-top: 10px;
+      font-weight: 800;
+    }
+    .wrongItem .jp { font-size: 24px; font-weight: 1000; margin-bottom: 8px; }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .hidden { display: none; }
+    @media (max-width: 680px) {
+      .header { flex-direction: column; align-items: stretch; }
+      .statusBox, .options, .resultGrid, .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel header">
+      <div>
+        <h1>일본어 단어 퀴즈</h1>
+        <p class="subtitle">마인크래프트 느낌의 JLPT 단어 학습장</p>
+      </div>
+      <div class="statusBox">
+        <div class="statusItem"><small>닉네임</small><span id="statusNickname">미입력</span></div>
+        <div class="statusItem"><small>레벨</small><span id="statusLevel">선택 전</span></div>
+      </div>
+    </div>
+
+    <main id="app"></main>
+  </div>
+
+<script>
+const WORD_BANK = {
+  beginnerPlus: [
+    ["水","みず","물"],["山","やま","산"],["人","ひと","사람"],["今日","きょう","오늘"],["学校","がっこう","학교"],
+    ["先生","せんせい","선생님"],["電車","でんしゃ","전철"],["友達","ともだち","친구"],["本","ほん","책"],["食べる","たべる","먹다"],
+    ["飲む","のむ","마시다"],["大きい","おおきい","크다"],["小さい","ちいさい","작다"],["白","しろ","흰색"],["犬","いぬ","개"],
+    ["猫","ねこ","고양이"],["雨","あめ","비"],["駅","えき","역"],["右","みぎ","오른쪽"],["左","ひだり","왼쪽"],
+    ["朝","あさ","아침"],["夜","よる","밤"],["家","いえ","집"],["見る","みる","보다"],["行く","いく","가다"],
+    ["来る","くる","오다"],["聞く","きく","듣다"],["話す","はなす","말하다"],["買う","かう","사다"],["赤","あか","빨간색"]
+  ],
+  beginner: [
+    ["約束","やくそく","약속"],["質問","しつもん","질문"],["準備","じゅんび","준비"],["案内","あんない","안내"],["重要","じゅうよう","중요"],
+    ["必要","ひつよう","필요"],["注意","ちゅうい","주의"],["安心","あんしん","안심"],["復習","ふくしゅう","복습"],["練習","れんしゅう","연습"],
+    ["経験","けいけん","경험"],["説明","せつめい","설명"],["連絡","れんらく","연락"],["会議","かいぎ","회의"],["残業","ざんぎょう","잔업"],
+    ["都合","つごう","사정"],["安全","あんぜん","안전"],["受付","うけつけ","접수"],["方法","ほうほう","방법"],["注文","ちゅうもん","주문"],
+    ["予定","よてい","예정"],["利用","りよう","이용"],["返事","へんじ","답장"],["理由","りゆう","이유"],["途中","とちゅう","도중"],
+    ["最近","さいきん","최근"],["機会","きかい","기회"],["相談","そうだん","상담"],["確認","かくにん","확인"],["紹介","しょうかい","소개"]
+  ],
+  intermediate: [
+    ["努力","どりょく","노력"],["環境","かんきょう","환경"],["経済","けいざい","경제"],["現象","げんしょう","현상"],["基準","きじゅん","기준"],
+    ["比較","ひかく","비교"],["傾向","けいこう","경향"],["評価","ひょうか","평가"],["制度","せいど","제도"],["影響","えいきょう","영향"],
+    ["状況","じょうきょう","상황"],["組織","そしき","조직"],["支援","しえん","지원"],["改善","かいぜん","개선"],["展開","てんかい","전개"],
+    ["拡大","かくだい","확대"],["縮小","しゅくしょう","축소"],["採用","さいよう","채용"],["提案","ていあん","제안"],["分析","ぶんせき","분석"],
+    ["予測","よそく","예측"],["課題","かだい","과제"],["成果","せいか","성과"],["貢献","こうけん","공헌"],["適切","てきせつ","적절"],
+    ["混乱","こんらん","혼란"],["信頼","しんらい","신뢰"],["前提","ぜんてい","전제"],["対応","たいおう","대응"],["実現","じつげん","실현"]
+  ],
+  advanced: [
+    ["促進","そくしん","촉진"],["妥当","だとう","타당"],["遂行","すいこう","수행"],["柔軟","じゅうなん","유연"],["慎重","しんちょう","신중"],
+    ["把握","はあく","파악"],["遵守","じゅんしゅ","준수"],["適応","てきおう","적응"],["抑制","よくせい","억제"],["緩和","かんわ","완화"],
+    ["補足","ほそく","보충"],["概念","がいねん","개념"],["観点","かんてん","관점"],["相違","そうい","차이"],["負担","ふたん","부담"],
+    ["莫大","ばくだい","막대함"],["顕著","けんちょ","현저"],["妨害","ぼうがい","방해"],["創造","そうぞう","창조"],["普及","ふきゅう","보급"],
+    ["介入","かいにゅう","개입"],["調整","ちょうせい","조정"],["整備","せいび","정비"],["実態","じったい","실태"],["促す","うながす","촉구하다"],
+    ["阻害","そがい","저해"],["活性化","かっせいか","활성화"],["明確","めいかく","명확"],["一貫","いっかん","일관"],["合意","ごうい","합의"]
+  ],
+  master: [
+    ["顛末","てんまつ","전말"],["脆弱","ぜいじゃく","취약"],["是正","ぜせい","시정"],["齟齬","そご","엇갈림"],["逼迫","ひっぱく","절박함"],
+    ["網羅","もうら","망라"],["顕在化","けんざいか","표면화"],["拮抗","きっこう","길항"],["冗長","じょうちょう","장황함"],["懸念","けねん","우려"],
+    ["逸脱","いつだつ","일탈"],["踏襲","とうしゅう","답습"],["示唆","しさ","시사"],["担保","たんぽ","담보"],["帰結","きけつ","귀결"],
+    ["顧慮","こりょ","고려"],["斬新","ざんしん","참신"],["濫用","らんよう","남용"],["黙認","もくにん","묵인"],["払拭","ふっしょく","불식"],
+    ["乖離","かいり","괴리"],["包摂","ほうせつ","포섭"],["享受","きょうじゅ","향유"],["遡及","そきゅう","소급"],["措置","そち","조치"],
+    ["収斂","しゅうれん","수렴"],["真摯","しんし","진지함"],["汎用","はんよう","범용"],["難航","なんこう","난항"],["余儀なく","よぎなく","부득이하게"]
+  ]
+};
+
+const LEVELS = [
+  ["beginnerPlus", "왕초급", "N5"],
+  ["beginner", "초급", "N4"],
+  ["intermediate", "중급", "N3"],
+  ["advanced", "고급", "N2"],
+  ["master", "최고급", "N1"]
+];
+
+const KO_POOL = ["하늘","의자","비밀","거울","열쇠","바다","사과","모자","창문","기쁨","슬픔","도로","계단","도시","별","주머니","비누","노래","여행","지도","연필","냄새","미래","과거","우산","숲","날개","구름","입구","출구","선택","가능성","원인","결과","용기","행복","속도","기계","문장","모험","계획","그림","온도","손님","사진","창고","장갑","서랍","모임","문화","규칙","시장","음악","희망","기술","농담","소리","불빛"];
+
+const state = {
+  nickname: "",
+  levelKey: null,
+  levelLabel: "",
+  levelJlpt: "",
+  count: 0,
+  questions: [],
+  current: 0,
+  answered: false,
+  selected: null,
+  results: []
+};
+
+const app = document.getElementById("app");
+const statusNickname = document.getElementById("statusNickname");
+const statusLevel = document.getElementById("statusLevel");
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateHeader() {
+  statusNickname.textContent = state.nickname || "미입력";
+  statusLevel.textContent = state.levelLabel ? `${state.levelLabel} (${state.levelJlpt})` : "선택 전";
+}
+
+function wordHtml(jp, reading) {
+  return `<ruby>${jp}<rt>${reading}</rt></ruby>`;
+}
+
+function buildQuestions(levelKey, count) {
+  const selected = shuffle(WORD_BANK[levelKey]).slice(0, count);
+  return selected.map(([jp, reading, ko], idx) => {
+    const wrong = shuffle(KO_POOL.filter(x => x !== ko && !selected.some(w => w[2] === x))).slice(0, 3);
+    const options = shuffle([ko, ...wrong]).map((text, i) => ({
+      id: `${idx}-${i}-${text}`,
+      text,
+      correct: text === ko
+    }));
+    return { id: `${levelKey}-${idx}-${jp}`, jp, reading, ko, options };
+  });
+}
+
+function renderNickname() {
+  app.innerHTML = `
+    <section class="panel centerPanel">
+      <h2>닉네임을 입력하세요.</h2>
+      <input id="nicknameInput" placeholder="예: 볼봇" autocomplete="off" />
+      <button class="btn grass" id="startBtn">시작하기</button>
+    </section>
+  `;
+  const input = document.getElementById("nicknameInput");
+  input.focus();
+  document.getElementById("startBtn").onclick = () => {
+    const name = input.value.trim();
+    if (!name) {
+      alert("닉네임을 입력해 주세요.");
+      return;
+    }
+    state.nickname = name;
+    updateHeader();
+    renderLevel();
+  };
+  input.onkeydown = e => {
+    if (e.key === "Enter") document.getElementById("startBtn").click();
+  };
+}
+
+function renderLevel() {
+  app.innerHTML = `
+    <section class="panel centerPanel">
+      <h2>수준을 선택하세요.</h2>
+      ${LEVELS.map(([key, label, jlpt]) => `
+        <button class="btn ${key === "master" ? "gold" : key === "advanced" ? "dirt" : "stone"}" data-level="${key}">
+          ${label} · ${jlpt}
+        </button>
+      `).join("")}
+    </section>
+  `;
+  document.querySelectorAll("[data-level]").forEach(btn => {
+    btn.onclick = () => {
+      const found = LEVELS.find(x => x[0] === btn.dataset.level);
+      state.levelKey = found[0];
+      state.levelLabel = found[1];
+      state.levelJlpt = found[2];
+      updateHeader();
+      renderCount();
+    };
+  });
+}
+
+function renderCount() {
+  app.innerHTML = `
+    <section class="panel centerPanel">
+      <h2>몇 개의 단어를 학습하시겠어요?</h2>
+      <button class="btn grass" data-count="10">10개</button>
+      <button class="btn grass" data-count="20">20개</button>
+      <button class="btn grass" data-count="30">30개</button>
+    </section>
+  `;
+  document.querySelectorAll("[data-count]").forEach(btn => {
+    btn.onclick = () => startQuiz(Number(btn.dataset.count), false);
+  });
+}
+
+function startQuiz(count, reuse) {
+  state.count = count;
+  if (!reuse) state.questions = buildQuestions(state.levelKey, count);
+  else state.questions = state.questions.map(q => ({...q, options: shuffle(q.options)}));
+  state.current = 0;
+  state.answered = false;
+  state.selected = null;
+  state.results = [];
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const q = state.questions[state.current];
+  app.innerHTML = `
+    <div style="text-align:center"><div class="progress">${state.current + 1}/${state.questions.length}</div></div>
+    <section class="panel wordBox">
+      <div style="color:#bbf7d0;font-weight:1000;letter-spacing:4px;margin-bottom:8px;">QUESTION</div>
+      <div class="word">${wordHtml(q.jp, q.reading)}</div>
+      <div class="hint">알맞은 한국어 뜻을 고르세요.</div>
+    </section>
+    <section class="options">
+      ${q.options.map(opt => `<button class="option" data-option="${opt.id}">${opt.text}</button>`).join("")}
+    </section>
+    <section class="panel">
+      <div class="message" id="message">정답을 선택하세요.</div>
+      <button class="btn dirt" id="nextBtn" disabled>다음 문제로</button>
+    </section>
+  `;
+
+  document.querySelectorAll("[data-option]").forEach(btn => {
+    btn.onclick = () => selectOption(btn.dataset.option);
+  });
+  document.getElementById("nextBtn").onclick = nextQuestion;
+}
+
+function selectOption(optionId) {
+  if (state.answered) return;
+  const q = state.questions[state.current];
+  const selected = q.options.find(o => o.id === optionId);
+  state.answered = true;
+  state.selected = selected;
+
+  state.results.push({
+    jp: q.jp,
+    reading: q.reading,
+    correctAnswer: q.ko,
+    selectedAnswer: selected.text,
+    correct: selected.correct
+  });
+
+  document.querySelectorAll("[data-option]").forEach(btn => {
+    const opt = q.options.find(o => o.id === btn.dataset.option);
+    if (opt.correct) btn.classList.add("correct");
+    if (opt.id === selected.id && !selected.correct) btn.classList.add("wrong");
+  });
+
+  const msg = document.getElementById("message");
+  if (selected.correct) {
+    msg.textContent = "맞았습니다.";
+    msg.className = "message msgCorrect";
+  } else {
+    msg.textContent = "틀렸습니다.";
+    msg.className = "message msgWrong";
+  }
+  document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion() {
+  if (!state.answered) return;
+  if (state.current + 1 >= state.questions.length) {
+    renderResult();
+    return;
+  }
+  state.current++;
+  state.answered = false;
+  state.selected = null;
+  renderQuiz();
+}
+
+function renderResult() {
+  const correct = state.results.filter(r => r.correct).length;
+  const wrong = state.results.length - correct;
+  const wrongItems = state.results.filter(r => !r.correct);
+  app.innerHTML = `
+    <section class="panel">
+      <h2>${state.nickname}님의 결과</h2>
+      <div class="resultGrid">
+        <div class="score"><div>총 문제</div><div class="num">${state.questions.length}</div></div>
+        <div class="score ok"><div>맞은 개수</div><div class="num">${correct}</div></div>
+        <div class="score no"><div>틀린 개수</div><div class="num">${wrong}</div></div>
+      </div>
+      <h3>틀린 문제 복습</h3>
+      ${
+        wrongItems.length === 0
+        ? `<div class="wrongItem" style="background:#bef264;color:#1c1917;border-color:#365314;">전부 맞았습니다. 아주 좋습니다.</div>`
+        : wrongItems.map(item => `
+          <div class="wrongItem">
+            <div class="jp">${wordHtml(item.jp, item.reading)}</div>
+            <div>정답: <b style="color:#bef264">${item.correctAnswer}</b></div>
+            <div>내가 고른 답: <b style="color:#fca5a5">${item.selectedAnswer}</b></div>
+          </div>
+        `).join("")
+      }
+    </section>
+    <div class="actions">
+      <button class="btn grass" id="otherBtn">다른 퀴즈 더 풀기</button>
+      <button class="btn gold" id="reviewBtn">같은 퀴즈 복습하기</button>
+    </div>
+  `;
+  document.getElementById("otherBtn").onclick = () => {
+    state.levelKey = null;
+    state.levelLabel = "";
+    state.levelJlpt = "";
+    state.count = 0;
+    state.questions = [];
+    state.current = 0;
+    state.results = [];
+    updateHeader();
+    renderLevel();
+  };
+  document.getElementById("reviewBtn").onclick = () => startQuiz(state.count, true);
+}
+
+renderNickname();
+</script>
+</body>
+</html>
